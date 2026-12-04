@@ -11,6 +11,7 @@ typedef struct
     int32_t repeat;           // -1：永久， 0：停止， 其他: 对应次数   
     uint32_t period;           
     uint32_t last_time;  
+    bool first_delay;
 } task_item_t;
 
 static struct 
@@ -49,13 +50,14 @@ bool task_register(task_cb_t func, int32_t repeat, uint32_t period)
         task_mgr.pool[index].func = func;
         task_mgr.pool[index].repeat = repeat;
         task_mgr.pool[index].period = period;
-        task_mgr.pool[index].last_time = 0;
+        task_mgr.pool[index].first_delay = true;
         task_mgr.count++;
     }
     else
     {
         task_mgr.pool[id].repeat = repeat;
         task_mgr.pool[id].period = period;
+        task_mgr.pool[id].first_delay = true;
     }
     return true;
 }
@@ -84,7 +86,7 @@ bool task_logout(task_cb_t func)
     return true;
 }
 
-bool task_set_repeat(task_cb_t func, int16_t repeat)
+bool task_set_repeat(task_cb_t func, int32_t repeat)
 {
     uint8_t id;
 
@@ -98,6 +100,7 @@ bool task_set_repeat(task_cb_t func, int16_t repeat)
         return false;
     }
     task_mgr.pool[id].repeat = repeat;
+    task_mgr.pool[id].first_delay = true;
     return true;
 }
 
@@ -115,6 +118,7 @@ bool task_set_period(task_cb_t func, uint32_t period)
         return false;
     }
     task_mgr.pool[id].period = period;
+    task_mgr.pool[id].first_delay = true;
     return true;
 }
 
@@ -127,6 +131,12 @@ void task_running(uint32_t tick)
     for (i = 0; i < task_mgr.count; i++)
     {
         item = &(task_mgr.pool[i]);
+        if (item->first_delay)
+        {
+            item->first_delay = false;
+            item->last_time = tick;
+            continue;
+        }
         if ((item->repeat == 0) || (item->func == NULL))
         {
             continue;

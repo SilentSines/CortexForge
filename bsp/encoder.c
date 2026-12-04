@@ -9,12 +9,18 @@
 #define ENC_PHASE_A_PIN	GPIO_PB7
 #define ENC_PHASE_B_PIN GPIO_PB6
 
+#if ENC_USE_FIFO == 1
 static struct
 {
 	int8_t buf[ENC_FIFO_SIZE]; 
 	__IO uint8_t read;							
 	__IO uint8_t write;							
 } encoder_fifo;	
+#endif
+
+#if ENC_USE_CALLBACK == 1
+static encoder_cb_t encoder_cb;
+#endif
 
 static bool encoder_en = true;
 
@@ -40,7 +46,16 @@ void encoder_monitor(void)
         dir = (phase_a == phase_b) ? ENC_DIR_CW : ENC_DIR_CCW;
 		if (encoder_en)
 		{
+		#if ENC_USE_FIFO == 1
 			encoder_put_event(dir);
+		#endif
+
+		#if ENC_USE_CALLBACK == 1
+			if (encoder_cb)
+			{
+				encoder_cb(dir);
+			}
+		#endif
 		}
     }
 #elif FULL_WAVE
@@ -73,6 +88,19 @@ void encoder_monitor(void)
 #endif
 }
 
+void encoder_cmd(bool en)
+{
+	encoder_en = en;
+
+#if ENC_USE_FIFO == 1
+	if (!encoder_en)
+	{
+		encoder_clr_fifo(); 
+	}
+#endif
+}
+
+#if ENC_USE_FIFO
 void encoder_put_event(int8_t event)
 {
     encoder_fifo.buf[encoder_fifo.write] = event;
@@ -105,12 +133,11 @@ void encoder_clr_fifo(void)
 {
     encoder_fifo.read = encoder_fifo.write;
 }
+#endif
 
-void encoder_cmd(bool en)
+#if ENC_USE_CALLBACK == 1
+void encoder_register_cb(encoder_cb_t cb)
 {
-	encoder_en = en;
-	if (!encoder_en)
-	{
-		encoder_clr_fifo(); 
-	}
+	encoder_cb = cb;
 }
+#endif

@@ -30,7 +30,7 @@ static const gpio_pin_t btn_pin_table[BTN_NUM] =
 
 static btn_dev_t btn[BTN_NUM]; 
 
-#if BTN_USE_FIFO
+#if BTN_USE_FIFO == 1
 static struct
 {
 	uint8_t buf[BTN_FIFO_SIZE]; 
@@ -83,11 +83,11 @@ void btn_monitor(void)
 				{
 					dev->state = BTN_STATE_PRESS;
 
-				#if BTN_USE_FIFO
+				#if BTN_USE_FIFO == 1
 					btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_PRESS));
 				#endif
 
-				#if BTN_USE_CALLBACK
+				#if BTN_USE_CALLBACK == 1
 					if (dev->cb)
 					{
 						dev->cb(BTN_PRESS);
@@ -101,11 +101,11 @@ void btn_monitor(void)
 						dev->long_cnt += BTN_COUNT_BASE;
 						if (dev->long_cnt == dev->long_time)
 						{
-						#if BTN_USE_FIFO
+						#if BTN_USE_FIFO == 1
 							btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_LONG));
 						#endif
 
-						#if BTN_USE_CALLBACK
+						#if BTN_USE_CALLBACK == 1
 							if (dev->cb)
 							{
 								dev->cb(BTN_LONG);
@@ -122,11 +122,11 @@ void btn_monitor(void)
 							{
 								dev->repeat_cnt = 0;
 
-							#if BTN_USE_FIFO
+							#if BTN_USE_FIFO == 1
 								btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_PRESS));
 							#endif
 
-							#if BTN_USE_CALLBACK
+							#if BTN_USE_CALLBACK == 1
 								if (dev->cb)
 								{
 									dev->cb(BTN_PRESS);
@@ -155,11 +155,11 @@ void btn_monitor(void)
 					dev->state = BTN_STATE_RELEASE;
 					if ((dev->long_time) && (dev->long_cnt < dev->long_time))
 					{
-					#if BTN_USE_FIFO
+					#if BTN_USE_FIFO == 1
 						btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_SHORT));
 					#endif
 
-					#if BTN_USE_CALLBACK
+					#if BTN_USE_CALLBACK == 1
 						if (dev->cb)
 						{
 							dev->cb(BTN_SHORT);
@@ -167,11 +167,11 @@ void btn_monitor(void)
 					#endif
 					}
 
-				#if BTN_USE_FIFO	
+				#if BTN_USE_FIFO == 1
 					btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_RELEASE));
 				#endif
 
-				#if BTN_USE_CALLBACK
+				#if BTN_USE_CALLBACK == 1
 					if (dev->cb)
 					{
 						dev->cb(BTN_RELEASE);
