@@ -14,7 +14,9 @@ set(PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 set(PLATFORM_DIR "${PROJECT_ROOT}/platform/${PLATFORM}")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/output")
 
-set(PROJECT_OPT_LEVEL 0 CACHE STRING "Optimization level (0-3)")
+unset(PROJECT_OPT_LEVEL CACHE)
+set(PROJECT_OPT_LEVEL 0)
+
 option(USE_MICROLIB "Link with ARMCLANG microlib instead of the standard C library" ON)
 if(CMAKE_HOST_WIN32)
     set(_openocd_scripts_default "D:/OpenOCD/scripts")

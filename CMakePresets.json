@@ -65,6 +65,26 @@
             "cacheVariables": {
                 "PLATFORM": "stm32f429"
             }
+        },
+        {
+            "name": "stm32l451-armclang",
+            "displayName": "STM32L451 (ARMCLANG)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/.build/stm32l451-armclang",
+            "toolchainFile": "${sourceDir}/cmake/toolchain-armclang.cmake",
+            "cacheVariables": {
+                "PLATFORM": "stm32l451"
+            }
+        },
+        {
+            "name": "stm32l451-gcc",
+            "displayName": "STM32L451 (GCC)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/.build/stm32l451-gcc",
+            "toolchainFile": "${sourceDir}/cmake/toolchain-gcc.cmake",
+            "cacheVariables": {
+                "PLATFORM": "stm32l451"
+            }
         }
     ],
     "buildPresets": [
@@ -91,6 +111,14 @@
         {
             "name": "stm32f429-gcc",
             "configurePreset": "stm32f429-gcc"
+        },
+        {
+            "name": "stm32l451-armclang",
+            "configurePreset": "stm32l451-armclang"
+        },
+        {
+            "name": "stm32l451-gcc",
+            "configurePreset": "stm32l451-gcc"
         }
     ]
 }

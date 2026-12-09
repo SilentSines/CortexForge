@@ -1,8 +1,8 @@
 #ifndef ENCODER_H
 #define ENCODER_H
 
-#define ENC_USE_FIFO		0   
-#define ENC_USE_CALLBACK    1  
+#define ENC_USE_FIFO		1   
+#define ENC_USE_CALLBACK    0  
 
 #if (ENC_USE_FIFO == 1) && (ENC_USE_CALLBACK == 1)
     #error "ENC_USE_FIFO and ENC_USE_CALLBACK cannot be enabled simultaneously!"

@@ -292,8 +292,7 @@ void adc_dma_config(adc_unit_t adc, adc_ch_t *ch, uint8_t ch_num, adc_sample_tim
     SET_BIT(adc_drv->handle.Instance->CR2, ADC_CR2_CONT);
 
     adc_drv->handle.Init.NbrOfConversion = ch_num;
-    CLEAR_BIT(adc_drv->handle.Instance->SQR1, ADC_SQR1_L);
-    SET_BIT(adc_drv->handle.Instance->SQR1, ADC_SQR1_L_SHIFT(ch_num));
+    MODIFY_REG(adc_drv->handle.Instance->SQR1, ADC_SQR1_L_Msk, ADC_SQR1_L_SHIFT(ch_num));
 
     for (i = 0; i < ch_num; i++)
     {

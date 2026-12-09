@@ -8,7 +8,7 @@
 #define BTN_RELEASE   2
 #define BTN_LONG      3
 #define BTN_SHORT     4
-#define BTN_EVEN_MAX  4
+#define BTN_EVENT_MAX  4
 
 typedef struct
 {
@@ -84,7 +84,7 @@ void btn_monitor(void)
 					dev->state = BTN_STATE_PRESS;
 
 				#if BTN_USE_FIFO == 1
-					btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_PRESS));
+					btn_put_event((uint8_t)(BTN_EVENT_MAX * i + BTN_PRESS));
 				#endif
 
 				#if BTN_USE_CALLBACK == 1
@@ -102,7 +102,7 @@ void btn_monitor(void)
 						if (dev->long_cnt == dev->long_time)
 						{
 						#if BTN_USE_FIFO == 1
-							btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_LONG));
+							btn_put_event((uint8_t)(BTN_EVENT_MAX * i + BTN_LONG));
 						#endif
 
 						#if BTN_USE_CALLBACK == 1
@@ -123,7 +123,7 @@ void btn_monitor(void)
 								dev->repeat_cnt = 0;
 
 							#if BTN_USE_FIFO == 1
-								btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_PRESS));
+								btn_put_event((uint8_t)(BTN_EVENT_MAX * i + BTN_PRESS));
 							#endif
 
 							#if BTN_USE_CALLBACK == 1
@@ -156,7 +156,7 @@ void btn_monitor(void)
 					if ((dev->long_time) && (dev->long_cnt < dev->long_time))
 					{
 					#if BTN_USE_FIFO == 1
-						btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_SHORT));
+						btn_put_event((uint8_t)(BTN_EVENT_MAX * i + BTN_SHORT));
 					#endif
 
 					#if BTN_USE_CALLBACK == 1
@@ -168,7 +168,7 @@ void btn_monitor(void)
 					}
 
 				#if BTN_USE_FIFO == 1
-					btn_put_event((uint8_t)(BTN_EVEN_MAX * i + BTN_RELEASE));
+					btn_put_event((uint8_t)(BTN_EVENT_MAX * i + BTN_RELEASE));
 				#endif
 
 				#if BTN_USE_CALLBACK == 1

@@ -26,7 +26,19 @@
 #define TFT_SKYBLUE     0x867D      /* 135, 206, 235 */
 #define TFT_VIOLET      0x915C      /* 180,  46, 226 */
 
-void tft_init(void);
+typedef enum
+{
+    TFT_L2R_U2D,  
+    TFT_L2R_D2U,  
+    TFT_R2L_U2D,  
+    TFT_R2L_D2U,  
+    TFT_U2D_L2R,  
+    TFT_U2D_R2L,  
+    TFT_D2U_L2R,  
+    TFT_D2U_R2L,  
+} tft_dir_t;
+
+void tft_init(uint16_t fill_color, tft_dir_t dir);
 void tft_set_back_light(uint16_t value);
 void tft_set_win(int16_t x, int16_t y, uint16_t w, uint16_t h);
 void tft_write_gram(const uint16_t *buf, uint32_t size, cb_t func);

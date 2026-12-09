@@ -14,4 +14,16 @@
 #define BASIC_TGL_BIT(reg, n) ((reg) ^= BASIC_BIT(n))
 #define BASIC_GET_BIT(reg, n) (((reg) >> (n)) & 1U)
 
+#define PERIODIC_RUN(tick, period, func)                    \
+    do                                                      \
+    {                                                       \
+        static uint32_t last_tick = 0;                      \
+        uint32_t now = (tick);                              \
+        if (now - last_tick >= (uint32_t)(period))          \
+        {                                                   \
+            last_tick = now;                                \
+            func();                                         \
+        }                                                   \
+    } while (0)
+
 #endif

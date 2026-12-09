@@ -1,7 +1,7 @@
 #include "bsp.h"
 
 #include "tft/tft_cfg.h"
-#include "tft/st7789p.h"
+#include "tft/st7789.h"
 
 static tft_win_t tft_win;
 
@@ -67,7 +67,7 @@ static void tft_set_dir(tft_dir_t dir)
     memcpy(&tft_win, &tft_cfg_table[dir], sizeof(tft_win));
 }
 
-void tft_init(void)
+void tft_init(uint16_t fill_color, tft_dir_t dir)
 {
     tft_init_port();
     tft_init_back_light();
@@ -83,9 +83,9 @@ void tft_init(void)
     TFT_SOFTWAVE_RESET();
 #endif
     tft_init_var();
-    tft_set_dir(TFT_U2D_R2L);
+    tft_set_dir(dir);
 
-    tft_clear(TFT_BLACK);
+    tft_clear(fill_color);
     delay_ms(50);
 }
 

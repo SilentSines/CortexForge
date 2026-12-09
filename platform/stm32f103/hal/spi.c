@@ -11,10 +11,10 @@ static const spi_mode_t spi_mode_table[] =
 
 #if SPI1_EN == 1
 static spi_drv_t spi_drv1;
-#if SPI1_DMA_TX_EN
+#if SPI1_DMA_TX_EN == 1
 static DMA_HandleTypeDef spi1_dma_tx;
 #endif
-#if SPI1_DMA_RX_EN
+#if SPI1_DMA_RX_EN == 1
 static DMA_HandleTypeDef spi1_dma_rx;
 #endif
 #endif
@@ -273,8 +273,7 @@ void spi_set_speed(spi_unit_t spi, spi_freq_div_t div)
 
 	spi_drv->handle.Init.BaudRatePrescaler = baud_rate_pre;
 	CLEAR_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_SPE);
-	CLEAR_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_BR_Msk);
-	SET_BIT(spi_drv->handle.Instance->CR1, baud_rate_pre);
+	MODIFY_REG(spi_drv->handle.Instance->CR1, SPI_CR1_BR, baud_rate_pre);
 	SET_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_SPE);
 }
 
@@ -302,29 +301,27 @@ void spi_set_data_width(spi_unit_t spi, spi_data_width_t width)
 
 	spi_drv->handle.Init.DataSize = data_size;
 	CLEAR_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_SPE);
-	if (data_size == SPI_DATASIZE_8BIT)
-	{
-		CLEAR_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_DFF);
-	}
-	else
-	{
-		SET_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_DFF);
-	}
+	MODIFY_REG(spi_drv->handle.Instance->CR1, SPI_CR1_DFF_Msk, data_size);
 	SET_BIT(spi_drv->handle.Instance->CR1, SPI_CR1_SPE);
 
 	DMA_HandleTypeDef *dma_tx = spi_drv->hdma_tx;
 	if (dma_tx != NULL)
 	{
 		CLEAR_BIT(dma_tx->Instance->CCR, DMA_CCR_EN);
-		CLEAR_BIT(dma_tx->Instance->CCR, DMA_CCR_PSIZE_Msk);
-		if (data_size == SPI_DATASIZE_16BIT)
+
+		if (data_size == SPI_DATASIZE_8BIT)
 		{
-			SET_BIT(dma_tx->Instance->CCR, DMA_CCR_PSIZE_0);
+			dma_tx->Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+			dma_tx->Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+			MODIFY_REG(dma_tx->Instance->CCR, DMA_CCR_MSIZE_Msk, DMA_MDATAALIGN_BYTE);
+			MODIFY_REG(dma_tx->Instance->CCR, DMA_CCR_PSIZE_Msk, DMA_PDATAALIGN_BYTE);
 		}
-		CLEAR_BIT(dma_tx->Instance->CCR, DMA_CCR_MSIZE_Msk);
-		if (data_size == SPI_DATASIZE_16BIT)
+		else
 		{
-			SET_BIT(dma_tx->Instance->CCR, DMA_CCR_MSIZE_0);
+			dma_tx->Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+			dma_tx->Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+			MODIFY_REG(dma_tx->Instance->CCR, DMA_CCR_MSIZE_Msk, DMA_MDATAALIGN_HALFWORD);
+			MODIFY_REG(dma_tx->Instance->CCR, DMA_CCR_PSIZE_Msk, DMA_PDATAALIGN_HALFWORD);
 		}
 	}
 
@@ -332,15 +329,20 @@ void spi_set_data_width(spi_unit_t spi, spi_data_width_t width)
 	if (dma_rx != NULL)
 	{
 		CLEAR_BIT(dma_rx->Instance->CCR, DMA_CCR_EN);
-		CLEAR_BIT(dma_rx->Instance->CCR, DMA_CCR_PSIZE_Msk);
-		if (data_size == SPI_DATASIZE_16BIT)
+
+		if (data_size == SPI_DATASIZE_8BIT)
 		{
-			SET_BIT(dma_rx->Instance->CCR, DMA_CCR_PSIZE_0);
+			dma_rx->Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+			dma_rx->Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+			MODIFY_REG(dma_rx->Instance->CCR, DMA_CCR_MSIZE_Msk, DMA_MDATAALIGN_BYTE);
+			MODIFY_REG(dma_rx->Instance->CCR, DMA_CCR_PSIZE_Msk, DMA_PDATAALIGN_BYTE);
 		}
-		CLEAR_BIT(dma_rx->Instance->CCR, DMA_CCR_MSIZE_Msk);
-		if (data_size == SPI_DATASIZE_16BIT)
+		else
 		{
-			SET_BIT(dma_rx->Instance->CCR, DMA_CCR_MSIZE_0);
+			dma_rx->Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+			dma_rx->Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+			MODIFY_REG(dma_rx->Instance->CCR, DMA_CCR_MSIZE_Msk, DMA_MDATAALIGN_HALFWORD);
+			MODIFY_REG(dma_rx->Instance->CCR, DMA_CCR_PSIZE_Msk, DMA_PDATAALIGN_HALFWORD);
 		}
 	}
 }

@@ -1,8 +1,8 @@
 #ifndef BTN_H
 #define BTN_H
 
-#define BTN_USE_FIFO		0   
-#define BTN_USE_CALLBACK    1  
+#define BTN_USE_FIFO		1   
+#define BTN_USE_CALLBACK    0  
 
 #if (BTN_USE_FIFO == 1) && (BTN_USE_CALLBACK == 1)
     #error "BTN_USE_FIFO and BTN_USE_CALLBACK cannot be enabled simultaneously!"

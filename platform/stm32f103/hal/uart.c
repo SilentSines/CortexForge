@@ -65,6 +65,7 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 	IRQn_Type irq;
 	gpio_pin_t tx_pin, rx_pin;
 	UART_HandleTypeDef huart = {0};	
+	
 	uart_drv_t *uart_drv = uart_select(uart);
 
 	if(uart_drv == NULL)
@@ -436,14 +437,14 @@ void USART3_IRQHandler(void)
 #endif
 
 #if UART4_EN == 1
-void UART4__RQHandler(void)
+void UART4_IRQHandler(void)
 {
 	uart_irq(&uart_drv4);
 }
 #endif
 
 #if UART5_EN == 1
-void UART5__RQHandler(void)
+void UART5_IRQHandler(void)
 {
 	uart_irq(&uart_drv5);
 }

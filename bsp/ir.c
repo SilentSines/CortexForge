@@ -16,9 +16,6 @@
 #define IR_TX_POLARITY          PWM_POLARITY_LOW
 #define IR_TX_PROTOCOL_TIMER    TIMER_UNIT_7
 
-#define IR_TX_STATUS_LED_EN 1
-#define IR_TX_STATUS_LED    LED_D1
-
 typedef enum 
 {
     IR_STATUS_IDLE,
@@ -127,18 +124,12 @@ void ir_tx_handle(void)
                                 {
                                     ir_tx.tick = 0;
                                     ir_tx.status = IR_STATUS_DELAY;
-                                #if IR_TX_STATUS_LED_EN
-                                    led_on(IR_TX_STATUS_LED);
-                                #endif
                                 }
                                 break;
 
         case IR_STATUS_DELAY :  if (ir_tx.tick >= DELAY_TIME)
                                 {
                                     ir_tx.tick = 0;
-                                #if IR_TX_STATUS_LED_EN
-                                    led_off(IR_TX_STATUS_LED);
-                                #endif
                                     if (--ir_tx.repeat == 0)
                                     {
                                         timer_cmd(IR_TX_PROTOCOL_TIMER, false);
@@ -191,7 +182,4 @@ void ir_tx_stop(void)
     timer_cmd(IR_TX_PROTOCOL_TIMER, false);
     ir_tx.status = IR_STATUS_IDLE;
     ir_carrier_off();
-#if IR_TX_STATUS_LED_EN
-    led_off(IR_TX_STATUS_LED);
-#endif
 }

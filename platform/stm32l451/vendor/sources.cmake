@@ -1,0 +1,19 @@
+# Vendor HAL sources (only the modules used by this board)
+set(VENDOR_SOURCE
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_cortex.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_dma.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_exti.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_flash.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_flash_ex.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_flash_ramfunc.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_gpio.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_pwr.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_pwr_ex.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_rcc.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_rcc_ex.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_spi.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_spi_ex.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_uart.c
+    ${CMAKE_CURRENT_LIST_DIR}/src/stm32l4xx_hal_uart_ex.c
+)
