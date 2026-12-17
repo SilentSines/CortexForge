@@ -61,14 +61,23 @@ include_directories(
     "${PROJECT_ROOT}/utils"
 )
 
-# Optional: usb include
-if(EXISTS "${PROJECT_ROOT}/usb")
-    include_directories("${PROJECT_ROOT}/usb")
+# Optional: platform usb_lib include
+if(EXISTS "${PLATFORM_DIR}/usb_lib")
+    include_directories("${PLATFORM_DIR}/usb_lib")
+endif()
+if(EXISTS "${PLATFORM_DIR}/usb_lib/device/inc")
+    include_directories("${PLATFORM_DIR}/usb_lib/device/inc")
+endif()
+if(EXISTS "${PLATFORM_DIR}/usb_lib/host/inc")
+    include_directories("${PLATFORM_DIR}/usb_lib/host/inc")
 endif()
 
-# Optional: platform usb_lib include
-if(EXISTS "${PLATFORM_DIR}/usb_lib/inc")
-    include_directories("${PLATFORM_DIR}/usb_lib/inc")
+# Optional: usb include
+if(EXISTS "${PLATFORM_DIR}/usb_lib/device/inc" AND EXISTS "${PROJECT_ROOT}/usb/device")
+    include_directories("${PROJECT_ROOT}/usb/device")
+endif()
+if(EXISTS "${PLATFORM_DIR}/usb_lib/host/inc" AND EXISTS "${PROJECT_ROOT}/usb/host")
+    include_directories("${PROJECT_ROOT}/usb/host")
 endif()
 
 # --- Common compile options ---
@@ -109,15 +118,20 @@ add_subdirectory(utils)
 # Optional USB: only if platform has usb_lib directory
 set(USB_OBJ "")
 if(HAS_PLATFORM_USB)
-    set(USB_BASE_DIRS
-        "${PLATFORM_DIR}/usb_lib"
-        "${PROJECT_ROOT}/usb"
-    )
+    set(USB_BASE_DIRS "${PLATFORM_DIR}/usb_lib")
+    if(EXISTS "${PLATFORM_DIR}/usb_lib/device")
+        list(APPEND USB_BASE_DIRS "${PROJECT_ROOT}/usb/device")
+    endif()
+    if(EXISTS "${PLATFORM_DIR}/usb_lib/host")
+        list(APPEND USB_BASE_DIRS "${PROJECT_ROOT}/usb/host")
+    endif()
+
     foreach(_dir ${USB_BASE_DIRS})
         if(EXISTS "${_dir}/sources.cmake")
             include("${_dir}/sources.cmake")
         endif()
     endforeach()
+    
     foreach(_lib USB_LIB USB)
         if(DEFINED ${_lib}_SOURCE)
             string(TOLOWER ${_lib} _lib_lower)

@@ -612,7 +612,7 @@ void usbd_remote_wakeup(usbd_core_type *udev)
 
   usb_remote_wkup_set(udev->usb_reg);
 
-  usb_delay_ms(10);
+  // usb_delay_ms(10);
 
   usb_remote_wkup_clear(udev->usb_reg);
 

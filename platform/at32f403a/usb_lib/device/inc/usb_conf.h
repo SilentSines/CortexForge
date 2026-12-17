@@ -31,31 +31,14 @@
 extern "C" {
 #endif
 
-#include "hal.h"
+#include "at32f403a_407.h"
 #include "stdio.h"
-
-#define USB_USE_CDC
-// #define USB_USE_CUSTOM_HID
-// #define USB_USE_AUDIO
-// #define USB_USE_CDC_CUSTOM_HID
-
-/**
-  * @brief usb vendor id and product id define
-  */
-#define USBD_VENDOR_ID             0x2E3C
-#define USBD_PRODUCT_ID            0x5730
-
-/**
-  * @brief usb string define(vendor, product)
-  */
-#define USBD_DESC_MANUFACTURER_STRING    "AMSAUDIO"
-#define USBD_DESC_PRODUCT_STRING         "AMS XXXX"
 
 /** @addtogroup AT32F403A_periph_examples
   * @{
   */
 
-/** @addtogroup 403A_USB_device_audio
+/** @addtogroup 403A_USB_device_vcp_loopback
   * @{
   */
 
@@ -69,14 +52,13 @@ extern "C" {
 /**
   * @brief usb buffer extend to 768-1280 bytes
   */
-#define USB_BUFFER_SIZE_EX  /*!< usb enable extend buffer */
+//#define USB_BUFFER_SIZE_EX  /*!< usb enable extend buffer */
 
 
 /**
   * @brief auto malloc usb endpoint buffer
   */
-#define USB_EPT_AUTO_MALLOC_BUFFER  /*!< usb auto malloc endpoint tx and rx buffer */
-
+//#define USB_EPT_AUTO_MALLOC_BUFFER  /*!< usb auto malloc endpoint tx and rx buffer */
 
 #ifndef USB_EPT_AUTO_MALLOC_BUFFER
 /**
