@@ -52,13 +52,13 @@ extern "C" {
 /**
   * @brief usb buffer extend to 768-1280 bytes
   */
-//#define USB_BUFFER_SIZE_EX  /*!< usb enable extend buffer */
+#define USB_BUFFER_SIZE_EX  /*!< usb enable extend buffer */
 
 
 /**
   * @brief auto malloc usb endpoint buffer
   */
-//#define USB_EPT_AUTO_MALLOC_BUFFER  /*!< usb auto malloc endpoint tx and rx buffer */
+#define USB_EPT_AUTO_MALLOC_BUFFER  /*!< usb auto malloc endpoint tx and rx buffer */
 
 #ifndef USB_EPT_AUTO_MALLOC_BUFFER
 /**

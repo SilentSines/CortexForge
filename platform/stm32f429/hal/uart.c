@@ -2,49 +2,49 @@
 #include "uart_cfg.h"
 
 #if UART1_EN == 1
-static uart_drv_t uart_drv1 = {USART1, NULL, NULL, UART1_TX_BUF_SIZE, UART1_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv1 = {USART1, USART1_IRQn, NULL, NULL, UART1_TX_BUF_SIZE, UART1_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf1[UART1_TX_BUF_SIZE];		
 static uint8_t rx_buf1[UART1_RX_BUF_SIZE];
 #endif
 
 #if UART2_EN == 1
-static uart_drv_t uart_drv2 = {USART2, NULL, NULL, UART2_TX_BUF_SIZE, UART2_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv2 = {USART2, USART2_IRQn, NULL, NULL, UART2_TX_BUF_SIZE, UART2_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf2[UART2_TX_BUF_SIZE];		
 static uint8_t rx_buf2[UART2_RX_BUF_SIZE];
 #endif
 
 #if UART3_EN == 1
-static uart_drv_t uart_drv3 = {USART3, NULL, NULL, UART3_TX_BUF_SIZE, UART3_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv3 = {USART3, USART3_IRQn, NULL, NULL, UART3_TX_BUF_SIZE, UART3_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf3[UART3_TX_BUF_SIZE];		
 static uint8_t rx_buf3[UART3_RX_BUF_SIZE];
 #endif
 
 #if UART4_EN == 1
-static uart_drv_t uart_drv4 = {UART4, NULL, NULL, UART4_TX_BUF_SIZE, UART4_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv4 = {UART4, UART4_IRQn, NULL, NULL, UART4_TX_BUF_SIZE, UART4_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf4[UART4_TX_BUF_SIZE];		
 static uint8_t rx_buf4[UART4_RX_BUF_SIZE];
 #endif
 
 #if UART5_EN == 1
-static uart_drv_t uart_drv5 = {UART5, NULL, NULL, UART5_TX_BUF_SIZE, UART5_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv5 = {UART5, UART5_IRQn, NULL, NULL, UART5_TX_BUF_SIZE, UART5_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf5[UART5_TX_BUF_SIZE];		
 static uint8_t rx_buf5[UART5_RX_BUF_SIZE];
 #endif
 
 #if UART6_EN == 1
-static uart_drv_t uart_drv6 = {USART6, NULL, NULL, UART6_TX_BUF_SIZE, UART6_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv6 = {USART6, USART6_IRQn, NULL, NULL, UART6_TX_BUF_SIZE, UART6_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf6[UART6_TX_BUF_SIZE];		
 static uint8_t rx_buf6[UART6_RX_BUF_SIZE];
 #endif
 
 #if UART7_EN == 1
-static uart_drv_t uart_drv7 = {UART7, NULL, NULL, UART7_TX_BUF_SIZE, UART7_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv7 = {UART7, UART7_IRQn, NULL, NULL, UART7_TX_BUF_SIZE, UART7_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf7[UART7_TX_BUF_SIZE];		
 static uint8_t rx_buf7[UART7_RX_BUF_SIZE];
 #endif
 
 #if UART8_EN == 1
-static uart_drv_t uart_drv8 = {UART8, NULL, NULL, UART8_TX_BUF_SIZE, UART8_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
+static uart_drv_t uart_drv8 = {UART8, UART8_IRQn, NULL, NULL, UART8_TX_BUF_SIZE, UART8_RX_BUF_SIZE, 0, 0, 0, 0, 0, 0, false};
 static uint8_t tx_buf8[UART8_TX_BUF_SIZE];		
 static uint8_t rx_buf8[UART8_RX_BUF_SIZE];
 #endif
@@ -91,7 +91,6 @@ static uart_drv_t* uart_select(uart_unit_t uart)
 
 void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 {
-	IRQn_Type irq;
 	uint32_t tx_pin, rx_pin;
 	uint32_t tx_af, rx_af;
 	UART_HandleTypeDef huart = {0};	
@@ -105,7 +104,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 	switch (uart)
 	{
 		case UART_UNIT_1 :	__HAL_RCC_USART1_CLK_ENABLE();
-							irq = USART1_IRQn;
 							tx_pin = UART1_TX_PIN;
 							tx_af = GPIO_AF7_USART1;
 							rx_pin = UART1_RX_PIN;
@@ -117,7 +115,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 	
 		case UART_UNIT_2 :	__HAL_RCC_USART2_CLK_ENABLE();
-							irq = USART2_IRQn;
 							tx_pin = UART2_TX_PIN;
 							tx_af = GPIO_AF7_USART2;
 							rx_pin = UART2_RX_PIN;
@@ -129,7 +126,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;	
 
 		case UART_UNIT_3 :	__HAL_RCC_USART3_CLK_ENABLE();
-							irq = USART3_IRQn;
 							tx_pin = UART3_TX_PIN;
 							tx_af = GPIO_AF7_USART3;
 							rx_pin = UART3_RX_PIN;
@@ -141,7 +137,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 	
 		case UART_UNIT_4 :	__HAL_RCC_UART4_CLK_ENABLE();
-							irq = UART4_IRQn;
 							tx_pin = UART4_TX_PIN;
 							tx_af = GPIO_AF8_UART4;
 							rx_pin = UART4_RX_PIN;
@@ -153,7 +148,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 
 		case UART_UNIT_5 :	__HAL_RCC_UART5_CLK_ENABLE();
-							irq = UART5_IRQn;
 							tx_pin = UART5_TX_PIN;
 							tx_af = GPIO_AF8_UART5;
 							rx_pin = UART5_RX_PIN;
@@ -165,7 +159,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 
 		case UART_UNIT_6 :	__HAL_RCC_USART6_CLK_ENABLE();
-							irq = USART6_IRQn;
 							tx_pin = UART6_TX_PIN;
 							tx_af = GPIO_AF8_USART6;
 							rx_pin = UART6_RX_PIN;
@@ -177,7 +170,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 
 		case UART_UNIT_7 :	__HAL_RCC_UART7_CLK_ENABLE();
-							irq = UART7_IRQn;
 							tx_pin = UART7_TX_PIN;
 							tx_af = GPIO_AF8_UART7;
 							rx_pin = UART7_RX_PIN;
@@ -189,7 +181,6 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
 							break;
 
 		case UART_UNIT_8 :	__HAL_RCC_UART8_CLK_ENABLE();
-							irq = UART8_IRQn;
 							tx_pin = UART8_TX_PIN;
 							tx_af = GPIO_AF8_UART8;
 							rx_pin = UART8_RX_PIN;
@@ -222,8 +213,8 @@ void uart_bus_init(uart_unit_t uart, uint32_t baud, uint32_t irqp)
     CLEAR_BIT(uart_drv->instance->SR, USART_SR_RXNE);
 	SET_BIT(uart_drv->instance->CR1, USART_CR1_RXNEIE);
 
-	HAL_NVIC_SetPriority(irq, irqp, 0);
-	HAL_NVIC_EnableIRQ(irq);
+	HAL_NVIC_SetPriority(uart_drv->irq, irqp, 0);
+	HAL_NVIC_EnableIRQ(uart_drv->irq);
 }
 
 void uart_send_buf(uart_unit_t uart, const uint8_t *buf, uint32_t size)
@@ -242,7 +233,7 @@ void uart_send_buf(uart_unit_t uart, const uint8_t *buf, uint32_t size)
 		while (1)
 		{
 			 
-			CRITICAL_SECTION(count = uart_drv->tx_count);
+			ISR_CRITICAL_SECTION(uart_drv->irq, count = uart_drv->tx_count);
 			if (count < uart_drv->tx_buf_size)
 			{
 				break;
@@ -253,7 +244,7 @@ void uart_send_buf(uart_unit_t uart, const uint8_t *buf, uint32_t size)
 			}
 		}
 
-		CRITICAL_SECTION(
+		ISR_CRITICAL_SECTION(uart_drv->irq, 
 		uart_drv->tx_ring_buf[uart_drv->tx_write] = buf[i];
 		if (++uart_drv->tx_write >= uart_drv->tx_buf_size)
 		{
@@ -280,12 +271,12 @@ uint32_t uart_recv(uart_unit_t uart, uint8_t *buf, uint32_t size)
 		return 0;
 	}
 	
-    CRITICAL_SECTION(count = uart_drv->rx_count);
+    ISR_CRITICAL_SECTION(uart_drv->irq, count = uart_drv->rx_count);
     recv_len = (count < size) ? count : size;
     for (i = 0; i < recv_len; i++) 
     {
         buf[i] = uart_drv->rx_ring_buf[uart_drv->rx_read];
-        CRITICAL_SECTION(
+        ISR_CRITICAL_SECTION(uart_drv->irq, 
         if (++uart_drv->rx_read >= uart_drv->rx_buf_size) 
         {
             uart_drv->rx_read = 0;
@@ -310,7 +301,7 @@ bool uart_peek_rx(uart_unit_t uart, uint8_t *buf, uint32_t size)
 	{
 		return false;
 	}
-	CRITICAL_SECTION(count = uart_drv->rx_count);
+	ISR_CRITICAL_SECTION(uart_drv->irq, count = uart_drv->rx_count);
 	if (count < size) 
 	{
 		return false;
@@ -337,7 +328,7 @@ void uart_discard_rx(uart_unit_t uart, uint32_t size)
 	{
 		return;
 	}
-	CRITICAL_SECTION(count = uart_drv->rx_count);
+	ISR_CRITICAL_SECTION(uart_drv->irq, count = uart_drv->rx_count);
 	if (count == 0) 
 	{
 		return;
@@ -346,7 +337,7 @@ void uart_discard_rx(uart_unit_t uart, uint32_t size)
 	{
 		count = size;
 	}
-	CRITICAL_SECTION(
+	ISR_CRITICAL_SECTION(uart_drv->irq, 
 	uart_drv->rx_read += count;
 	if (uart_drv->rx_read >= uart_drv->rx_buf_size)
 	{
@@ -363,7 +354,7 @@ void uart_clr_tx(uart_unit_t uart)
 	{
 		return;
 	}
-	CRITICAL_SECTION(
+	ISR_CRITICAL_SECTION(uart_drv->irq, 
 	uart_drv->tx_write = 0;
 	uart_drv->tx_read = 0;
 	uart_drv->tx_count = 0);
@@ -377,7 +368,7 @@ void uart_clr_rx(uart_unit_t uart)
 	{
 		return;
 	}
-	CRITICAL_SECTION(
+	ISR_CRITICAL_SECTION(uart_drv->irq, 
 	uart_drv->rx_write = 0;
 	uart_drv->rx_read = 0;
 	uart_drv->rx_count = 0);
@@ -404,7 +395,7 @@ bool uart_rx_available(uart_unit_t uart)
 		return false;
 	}
 
-	CRITICAL_SECTION(count = uart_drv->rx_count);
+	ISR_CRITICAL_SECTION(uart_drv->irq, count = uart_drv->rx_count);
 	return (count > 0) ? true : false;
 }
 
@@ -526,23 +517,22 @@ void UART8_IRQHandler(void)
 
 #ifdef STDIO_UART
 #ifdef ARM
-int fputc(int ch, FILE *f)
+int fputc(int ch, FILE *stream)
 {
-	UNUSED(f);
+	UNUSED(stream);
 	uart_send_byte(STDIO_UART, ch);
 	return ch;
 }
 
-int fgetc(FILE *f)
+int fgetc(FILE *stream)
 {
-	uint8_t data;
+	uint8_t byte;
 
-	UNUSED(f);
-	while (uart_recv_byte(STDIO_UART, &data) == false);
-	return data;
+	UNUSED(stream);
+	return uart_recv_byte(STDIO_UART, &byte) ? byte : EOF;
 }
 #elif defined(GCC)
-int _write( int file, char *ptr, int len)
+int _write(int file, char *ptr, int len)
 {
     UNUSED(file); 
     uart_send(STDIO_UART, ptr, len);
@@ -552,14 +542,7 @@ int _write( int file, char *ptr, int len)
 int _read(int file, char *ptr, int len)
 {
     UNUSED(file); 
-	int total = len;
-	while (total > 0)
-	{
-		int recv_len = uart_recv(STDIO_UART, ptr, total);
-		total -= recv_len;
-		ptr += recv_len;
-	}
-	return len;
+	return len > 0 ? (int)uart_recv((uint8_t *)ptr, (uint32_t)len) : 0;
 }
 #endif
 #endif

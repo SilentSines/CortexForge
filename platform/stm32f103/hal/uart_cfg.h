@@ -7,7 +7,7 @@
 #define UART4_EN 1 /* UART4 */
 #define UART5_EN 1 /* UART5 */
 
-#define STDIO_UART UART_UNIT_2 // printf fun
+// #define STDIO_UART UART_UNIT_2 // printf fun
 
 /****************UART1 CONFIG****************/
 #define UART1_TX_BUF_SIZE	1024
@@ -51,6 +51,7 @@
 typedef struct
 {
 	USART_TypeDef *instance;
+	IRQn_Type irq;
 	uint8_t *tx_ring_buf;					
 	uint8_t *rx_ring_buf;
 	uint32_t tx_buf_size;

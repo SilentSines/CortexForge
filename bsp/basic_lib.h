@@ -1,9 +1,18 @@
 #ifndef BASIC_LIB_H
 #define BASIC_LIB_H
 
+#ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
+#ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
+#endif
+
+#ifndef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
+#endif
+
 #define IN_RANGE(value, min, max) (((value) >= (min)) && ((value) <= (max)))
 #define IN_RANGE_EX(value, min, max) (((value) > (min)) && ((value) < (max)))
 #define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))

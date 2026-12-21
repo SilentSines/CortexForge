@@ -17,6 +17,18 @@
         __set_PRIMASK(primask_bit);             \
     } while (0)
 
+#define ISR_CRITICAL_SECTION(isr, ...)                 \
+    do                                                 \
+    {                                                  \
+        uint32_t irq_enabled = NVIC_GetEnableIRQ(isr); \
+        NVIC_DisableIRQ(isr);                          \
+        __VA_ARGS__;                                   \
+        if (irq_enabled)                               \
+        {                                              \
+            NVIC_EnableIRQ(isr);                       \
+        }                                              \
+    } while (0)
+
 #define WDT_EN 0
 
 typedef void (*cb_t)(void);           

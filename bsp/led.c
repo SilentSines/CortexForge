@@ -4,7 +4,7 @@
 
 static const gpio_pin_t led_pin_table[LED_NUM]=
 {
-    GPIO_PB4
+    GPIO_PE5
 };
 
 void led_init(void)

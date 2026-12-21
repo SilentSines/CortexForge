@@ -2,6 +2,7 @@
 #define HAL_H
 
 #include "stm32f1xx_hal.h"
+#include "usbd_core.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -15,6 +16,18 @@
         __disable_irq();                        \
         __VA_ARGS__;                            \
         __set_PRIMASK(primask_bit);             \
+    } while (0)
+
+#define ISR_CRITICAL_SECTION(isr, ...)                 \
+    do                                                 \
+    {                                                  \
+        uint32_t irq_enabled = NVIC_GetEnableIRQ(isr); \
+        NVIC_DisableIRQ(isr);                          \
+        __VA_ARGS__;                                   \
+        if (irq_enabled)                               \
+        {                                              \
+            NVIC_EnableIRQ(isr);                       \
+        }                                              \
     } while (0)
 
 #define WDT_EN 0
@@ -31,6 +44,7 @@ typedef void (*cb_arg_t)(void *);
 #include "systick.h"
 #include "timer.h"
 #include "uart.h"
+#include "usbd.h"
 
 void hal_init(void);
 void hal_error_handler(void);

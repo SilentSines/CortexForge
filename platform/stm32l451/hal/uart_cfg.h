@@ -75,6 +75,7 @@
 typedef struct
 {
 	USART_TypeDef *instance;
+	IRQn_Type irq;
 	uint8_t *tx_ring_buf;					
 	uint8_t *rx_ring_buf;
 	uint32_t tx_buf_size;
