@@ -7,161 +7,74 @@
 
 #ifdef USBD_USE_CDC
 
+#include "common/tusb_fifo.h"
+
 #define USBD_CDC_STDIO 1
 
 #define TX_BUF_SIZE 1024
 #define RX_BUF_SIZE 1024
 
-typedef struct
-{
-    uint32_t head;
-    uint32_t count;
-} queue_t;
+static uint8_t tx_buf[TX_BUF_SIZE];
+static uint8_t rx_buf[RX_BUF_SIZE];
+static tu_fifo_t tx = TU_FIFO_INIT(tx_buf, TX_BUF_SIZE, false);
+static tu_fifo_t rx = TU_FIFO_INIT(rx_buf, RX_BUF_SIZE, false);
 
-static struct
-{
-    struct
-    {
-        queue_t queue;
-        uint8_t packet[CDC_PACKET] __attribute__((aligned(4)));
-        uint8_t buf[TX_BUF_SIZE];
-        bool need_zlp;
-    } tx;
+static uint8_t tx_packet[CDC_PACKET] __attribute__((aligned(4)));
+static uint8_t rx_packet[CDC_PACKET] __attribute__((aligned(4)));
+static bool need_zlp;
 
-    struct
-    {
-        queue_t queue;
-        uint8_t packet[2][CDC_PACKET] __attribute__((aligned(4)));
-        uint8_t buf[RX_BUF_SIZE];
-        uint16_t length;
-        uint8_t index;
-        bool ready;
-    } rx;
-} cdc;
-
-#define QUEUE_ARGS(side) &(side).queue, (side).buf, sizeof((side).buf)
-
-static uint32_t queue_pos(uint32_t head, uint32_t count, uint32_t capacity)
-{
-    uint32_t pos = head + count;
-    return pos >= capacity ? pos - capacity : pos;
-}
-
-/* Class callbacks and queue processing both run in the main loop. */
 void cdc_reset(void)
 {
-    cdc.tx.queue = (queue_t){0};
-    cdc.tx.need_zlp = false;
-    cdc.rx.queue = (queue_t){0};
-    cdc.rx.ready = false;
-}
-
-static bool cdc_rx(uint8_t index)
-{
-    if (!usbd_edpt_ready(TUD_OPT_RHPORT, CDC_OUT) ||
-        !usbd_edpt_xfer(TUD_OPT_RHPORT, CDC_OUT, cdc.rx.packet[index], CDC_PACKET, false))
-    {    
-        return false;
-    }
-
-    cdc.rx.index = index;
-    cdc.rx.ready = false;
-    return true;
+    tu_fifo_clear(&tx);
+    tu_fifo_clear(&rx);
+    need_zlp = false;
 }
 
 bool cdc_start_rx(void)
 {
-    return cdc_rx(cdc.rx.index);
+    return tu_fifo_remaining(&rx) >= CDC_PACKET &&
+           usbd_edpt_ready(TUD_OPT_RHPORT, CDC_OUT) &&
+           usbd_edpt_xfer(TUD_OPT_RHPORT, CDC_OUT, rx_packet, CDC_PACKET, false);
 }
 
 void cdc_out_done(uint16_t length)
 {
-    cdc.rx.length = length;
-    cdc.rx.ready = true;
-}
-
-static uint32_t append(queue_t *q, uint8_t *buf, uint32_t capacity,
-                       const uint8_t *data, uint32_t size)
-{
-    uint32_t pos = queue_pos(q->head, q->count, capacity);
-    size = tu_min32(size, capacity - q->count);
-    uint32_t first = tu_min32(size, capacity - pos);
-    memcpy(buf + pos, data, first);
-    memcpy(buf, data + first, size - first);
-    q->count += size;
-    return size;
-}
-
-static void peek(const queue_t *q, const uint8_t *buf, uint32_t capacity,
-                 uint8_t *data, uint32_t size)
-{
-    uint32_t first = tu_min32(size, capacity - q->head);
-    memcpy(data, buf + q->head, first);
-    memcpy(data + first, buf, size - first);
-}
-
-static void discard(queue_t *q, uint32_t capacity, uint32_t size)
-{
-    size = tu_min32(size, q->count);
-    q->head = queue_pos(q->head, size, capacity);
-    q->count -= size;
+    if (length)
+    {
+        tu_fifo_write_n(&rx, rx_packet, length);
+    }
 }
 
 void cdc_monitor(void)
 {
     if (!tud_ready())
-    {   
+    {
         return;
     }
 
-    /* CLEAR_FEATURE can leave OUT idle without a completion callback. */
-    if (!cdc.rx.ready)
-    {    
-        cdc_start_rx();
-    }
-    else if (cdc.rx.length <= RX_BUF_SIZE - cdc.rx.queue.count)
-    {
-        uint8_t index = cdc.rx.index;
-        if (cdc_rx(index ^ 1))
-        {    
-            append(QUEUE_ARGS(cdc.rx), cdc.rx.packet[index], cdc.rx.length);
-        }
-    }
+    cdc_start_rx();
 
-    if ((!cdc.tx.queue.count && !cdc.tx.need_zlp) || !usbd_edpt_ready(TUD_OPT_RHPORT, CDC_IN))
-    {    
+    if ((tu_fifo_empty(&tx) && !need_zlp) || !usbd_edpt_ready(TUD_OPT_RHPORT, CDC_IN))
+    {
         return;
     }
 
-    uint16_t n = (uint16_t)tu_min32(cdc.tx.queue.count, CDC_PACKET);
-    if (n)
-    {    
-        peek(QUEUE_ARGS(cdc.tx), cdc.tx.packet, n);
-    }
-
-    if (usbd_edpt_xfer(TUD_OPT_RHPORT, CDC_IN, cdc.tx.packet, n, false))
+    uint16_t length = tu_fifo_peek_n(&tx, tx_packet, CDC_PACKET);
+    if (usbd_edpt_xfer(TUD_OPT_RHPORT, CDC_IN, tx_packet, length, false))
     {
-        discard(&cdc.tx.queue, TX_BUF_SIZE, n);
-        cdc.tx.need_zlp = n == CDC_PACKET && cdc.tx.queue.count == 0;
+        tu_fifo_advance_read_pointer(&tx, length);
+        need_zlp = length == CDC_PACKET && tu_fifo_empty(&tx);
     }
 }
 
-void cdc_echo(void)
+static uint32_t cdc_write(const uint8_t *buf, uint32_t size)
 {
-    uint8_t packet[CDC_PACKET];
-    uint32_t space = TX_BUF_SIZE - cdc.tx.queue.count;
-    uint32_t n = tu_min32(cdc.rx.queue.count, tu_min32(sizeof packet, space));
-    if (n && tud_mounted())
+    if (!buf || !tud_mounted())
     {
-        peek(QUEUE_ARGS(cdc.rx), packet, n);
-        append(QUEUE_ARGS(cdc.tx), packet, n);
-        discard(&cdc.rx.queue, RX_BUF_SIZE, n);
+        return 0;
     }
-}
 
-uint32_t cdc_write(const uint8_t *buf, uint32_t size)
-{
-    return buf && tud_mounted() ? append(QUEUE_ARGS(cdc.tx), buf, size) : 0;
+    return tu_fifo_write_n(&tx, buf, (uint16_t)tu_min32(size, tu_fifo_remaining(&tx)));
 }
 
 void usbd_cdc_send(const uint8_t *buf, uint32_t size)
@@ -180,48 +93,42 @@ uint32_t usbd_cdc_recv(uint8_t *buf, uint32_t size)
     {
         return 0;
     }
-    size = tu_min32(size, cdc.rx.queue.count);
-    peek(QUEUE_ARGS(cdc.rx), buf, size);
-    discard(&cdc.rx.queue, RX_BUF_SIZE, size);
-    return size;
+
+    return tu_fifo_read_n(&rx, buf, (uint16_t)tu_min32(size, tu_fifo_count(&rx)));
 }
 
 bool usbd_cdc_recv_byte(uint8_t *data)
 {
-    return usbd_cdc_recv(data, 1) == 1;
+    return data && tu_fifo_read(&rx, data);
 }
 
 bool usbd_cdc_peek_rx(uint8_t *buf, uint32_t size)
 {
-    if (!buf || cdc.rx.queue.count < size)
+    if (!buf || size > tu_fifo_count(&rx))
     {
         return false;
     }
-    peek(QUEUE_ARGS(cdc.rx), buf, size);
-    return true;
+
+    return tu_fifo_peek_n(&rx, buf, (uint16_t)size) == size;
 }
 
 void usbd_cdc_discard_rx(uint32_t size)
 {
-    discard(&cdc.rx.queue, RX_BUF_SIZE, size);
+    tu_fifo_advance_read_pointer(&rx, (uint16_t)tu_min32(size, tu_fifo_count(&rx)));
 }
 
 void usbd_cdc_clr_tx(void)
 {
-    cdc.tx.queue = (queue_t){0};
-    cdc.tx.need_zlp = false;
+    tu_fifo_clear(&tx);
+    need_zlp = false;
 }
 
 void usbd_cdc_clr_rx(void)
 {
-    cdc.rx.queue = (queue_t){0};
-    if (cdc.rx.ready)
+    tu_fifo_clear(&rx);
+    if (tud_ready())
     {
-        cdc.rx.length = 0;
-        if (tud_ready())
-        {    
-            cdc_start_rx();
-        }
+        cdc_start_rx();
     }
 }
 

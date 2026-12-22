@@ -6,8 +6,8 @@
 #define USBD_DESC_PRODUCT_STRING      "AMS XXXX"
 
 // #define USBD_USE_CDC
-#define USBD_USE_CUSTOM_HID
-// #define USBD_USE_CDC_CUSTOM_HID
+// #define USBD_USE_CUSTOM_HID
+#define USBD_USE_CDC_CUSTOM_HID
 
 #ifdef USBD_USE_CDC
     #include "cdc/cdc_io.h"

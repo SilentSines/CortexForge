@@ -11,5 +11,14 @@ int main(void)
     while (1)
     {
         usbd_monitor();
+        uint8_t data;
+        if (usbd_cdc_recv_byte(&data))
+        {
+            usbd_cdc_send_byte(data);
+        }
+        if (usbd_custom_hid_recv_byte(&data))
+        {
+            usbd_custom_hid_send_byte(data);
+        }
     }
 }
