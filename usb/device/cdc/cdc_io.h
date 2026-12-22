@@ -4,9 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+/* Call CDC functions from the same main loop as usbd_monitor(). */
 void cdc_monitor(void);
-void cdc_echo(void);
-uint32_t cdc_write(const uint8_t *buf, uint32_t size);
 void usbd_cdc_send(const uint8_t *buf, uint32_t size);
 void usbd_cdc_send_byte(uint8_t data);
 uint32_t usbd_cdc_recv(uint8_t *buf, uint32_t size);

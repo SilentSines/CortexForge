@@ -61,25 +61,6 @@ include_directories(
     "${PROJECT_ROOT}/utils"
 )
 
-# Optional: platform usb_lib include
-if(EXISTS "${PLATFORM_DIR}/usb_lib")
-    include_directories("${PLATFORM_DIR}/usb_lib")
-endif()
-if(EXISTS "${PLATFORM_DIR}/usb_lib/device/inc")
-    include_directories("${PLATFORM_DIR}/usb_lib/device/inc")
-endif()
-if(EXISTS "${PLATFORM_DIR}/usb_lib/host/inc")
-    include_directories("${PLATFORM_DIR}/usb_lib/host/inc")
-endif()
-
-# Optional: usb include
-if(EXISTS "${PLATFORM_DIR}/usb_lib/device/inc" AND EXISTS "${PROJECT_ROOT}/usb/device")
-    include_directories("${PROJECT_ROOT}/usb/device")
-endif()
-if(EXISTS "${PLATFORM_DIR}/usb_lib/host/inc" AND EXISTS "${PROJECT_ROOT}/usb/host")
-    include_directories("${PROJECT_ROOT}/usb/host")
-endif()
-
 # --- Common compile options ---
 add_compile_options(
     $<$<COMPILE_LANGUAGE:C>:-fshort-enums>
@@ -111,38 +92,14 @@ endif()
 # --- Subdirectories ---
 # Platform exports: MCU_FLAGS, LINK_FLAGS, PROJECT_DEFINES,
 #                   OPENOCD_INTERFACE, OPENOCD_TARGET, DEBUG_DEVICE, SVD_FILE
+set(USB_PORT0 NONE)
+set(USB_PORT1 NONE)
 add_subdirectory(platform/${PLATFORM})
 add_subdirectory(bsp)
 add_subdirectory(utils)
 
-# Optional USB: only if platform has usb_lib directory
-set(USB_OBJ "")
-if(HAS_PLATFORM_USB)
-    set(USB_BASE_DIRS "${PLATFORM_DIR}/usb_lib")
-    if(EXISTS "${PLATFORM_DIR}/usb_lib/device")
-        list(APPEND USB_BASE_DIRS "${PROJECT_ROOT}/usb/device")
-    endif()
-    if(EXISTS "${PLATFORM_DIR}/usb_lib/host")
-        list(APPEND USB_BASE_DIRS "${PROJECT_ROOT}/usb/host")
-    endif()
-
-    foreach(_dir ${USB_BASE_DIRS})
-        if(EXISTS "${_dir}/sources.cmake")
-            include("${_dir}/sources.cmake")
-        endif()
-    endforeach()
-    
-    foreach(_lib USB_LIB USB)
-        if(DEFINED ${_lib}_SOURCE)
-            string(TOLOWER ${_lib} _lib_lower)
-            add_library(${_lib_lower} OBJECT ${${_lib}_SOURCE})
-            target_compile_options(${_lib_lower} PRIVATE ${MCU_FLAGS})
-            target_compile_definitions(${_lib_lower} PRIVATE $<$<COMPILE_LANGUAGE:C>:${PROJECT_DEFINES}>)
-            set(USB_OBJ ${USB_OBJ} $<TARGET_OBJECTS:${_lib_lower}>)
-        endif()
-    endforeach()
-else()
-    message(STATUS "USB: platform has no usb_lib, skipping USB")
+if(USB_MCU)
+    add_subdirectory(usb)
 endif()
 
 # --- Generate VS Code configs from templates ---
@@ -200,8 +157,11 @@ add_executable(${PROJECT_NAME}
     $<TARGET_OBJECTS:hal>
     $<TARGET_OBJECTS:bsp>
     $<TARGET_OBJECTS:utils>
-    ${USB_OBJ}
 )
+
+if(USB_MCU)
+    target_link_libraries(${PROJECT_NAME} PRIVATE usb tinyusb)
+endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     $<$<COMPILE_LANGUAGE:C>:${PROJECT_DEFINES}>

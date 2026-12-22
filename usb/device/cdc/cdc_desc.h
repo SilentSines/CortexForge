@@ -60,6 +60,4 @@
 #define CDC_STR_PRODUCT            2
 #define CDC_STR_SERIAL             3
 
-extern const usbd_desc_table_t cdc_desc_handler;
-
 #endif

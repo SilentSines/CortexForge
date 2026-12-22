@@ -1,7 +1,7 @@
-#include "hal.h"
+#include "usb_port.h"
 #include "usb_device_conf.h"
+
 #include "cdc_desc.h"
-#include "cdc_class.h"
 
 #ifdef USBD_USE_CDC
 
@@ -128,21 +128,31 @@ static const uint8_t config_descriptor[] __attribute__((aligned(4))) =
     0                                   /* bInterval */
 };
 
-static uint8_t string_descriptor[2 + 2 * 63] __attribute__((aligned(4)));
-static char serial_string[13];
+TU_VERIFY_STATIC(sizeof(device_descriptor) == USB_DESC_LEN_DEVICE, "Invalid device descriptor length");
+TU_VERIFY_STATIC(sizeof(config_descriptor) == CDC_CONFIG_TOTAL_LEN, "Invalid CDC configuration length");
 
-static const uint8_t *cdc_string(uint8_t index)
+const uint8_t *tud_descriptor_device_cb(void)
 {
-    const char *text = 0;
-    uint8_t length;
+    return device_descriptor;
+}
+
+const uint8_t *tud_descriptor_configuration_cb(uint8_t index)
+{
+    return index == 0 ? config_descriptor : NULL;
+}
+
+const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid)
+{
+    static uint16_t descriptor[64];
+    char serial[13];
+    const char *text;
+    (void)langid;
 
     switch (index)
     {
-        case 0 :    string_descriptor[0] = 4;
-                    string_descriptor[1] = 0x03;
-                    string_descriptor[2] = 0x09;
-                    string_descriptor[3] = 0x04;
-                    return string_descriptor;
+        case 0 :    descriptor[0] = (CDC_DESC_TYPE_STRING << 8) | 4;
+                    descriptor[1] = 0x0409;
+                    return descriptor;
 
         case CDC_STR_MANUFACTURER : text = USBD_DESC_MANUFACTURER_STRING;
                                     break;
@@ -150,9 +160,9 @@ static const uint8_t *cdc_string(uint8_t index)
         case CDC_STR_PRODUCT :  text = USBD_DESC_PRODUCT_STRING;
                                 break;
 
-        case CDC_STR_SERIAL :   usbd_gen_serial(serial_string);
-                                serial_string[12] = '\0';
-                                text = serial_string;
+        case CDC_STR_SERIAL :   usb_gen_serial(serial);
+                                serial[12] = '\0';
+                                text = serial;
                                 break;
 
         case 4 :    text = "CDC Configuration";
@@ -164,28 +174,14 @@ static const uint8_t *cdc_string(uint8_t index)
         default :   return NULL;
     }
 
-    length = 0;
-    while (text[length] != '\0' && length < 63)
-    {   
-         ++length;
-    }
-    string_descriptor[0] = (uint8_t)(2 + 2 * length);
-    string_descriptor[1] = 0x03;
-    for (uint8_t i = 0; i < length; ++i)
+    uint8_t length = 0;
+    while (length < 63 && text[length])
     {
-        string_descriptor[2 + 2 * i] = (uint8_t)text[i];
-        string_descriptor[3 + 2 * i] = 0;
+        descriptor[length + 1] = (uint8_t)text[length];
+        ++length;
     }
-    return string_descriptor;
+    descriptor[0] = (CDC_DESC_TYPE_STRING << 8) | (2 + 2 * length);
+    return descriptor;
 }
-
-const usbd_desc_table_t cdc_desc_handler = 
-{
-    .device = device_descriptor,
-    .device_size = sizeof(device_descriptor),
-    .config = config_descriptor,
-    .config_size = sizeof(config_descriptor),
-    .string = cdc_string
-};
 
 #endif

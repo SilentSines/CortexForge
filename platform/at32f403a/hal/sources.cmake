@@ -12,6 +12,6 @@ set(HAL_SOURCE
     ${CMAKE_CURRENT_LIST_DIR}/systick.c
     ${CMAKE_CURRENT_LIST_DIR}/timer.c
     ${CMAKE_CURRENT_LIST_DIR}/uart.c
-    ${CMAKE_CURRENT_LIST_DIR}/usbd.c
+    ${CMAKE_CURRENT_LIST_DIR}/usb.c
     ${CMAKE_CURRENT_LIST_DIR}/wdt.c
 )

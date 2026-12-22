@@ -1,7 +1,7 @@
 #ifndef USB_DEVICE_H
 #define USB_DEVICE_H
 
-#include "hal.h"
+#include "usb_port.h"
 #include "usb_device_conf.h"
 
 void usbd_init(void);

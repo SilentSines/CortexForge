@@ -106,8 +106,7 @@ target_compile_definitions(hal PRIVATE $<$<COMPILE_LANGUAGE:C>:${PROJECT_DEFINES
 # --- Optional: BSP (this platform only provides a minimal HAL) ---
 set(PLATFORM_HAS_BSP FALSE PARENT_SCOPE)
 
-# --- Optional: USB driver library ---
-set(HAS_PLATFORM_USB FALSE PARENT_SCOPE)
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/usb_lib")
-    set(HAS_PLATFORM_USB TRUE PARENT_SCOPE)
+# --- Optional USB ---
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/hal/usb.c")
+    message(FATAL_ERROR "TinyUSB 0.21.0 does not support STM32L451xx")
 endif()

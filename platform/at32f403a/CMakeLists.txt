@@ -103,8 +103,9 @@ add_library(hal OBJECT ${HAL_SOURCE})
 target_compile_options(hal PRIVATE ${MCU_FLAGS})
 target_compile_definitions(hal PRIVATE $<$<COMPILE_LANGUAGE:C>:${PROJECT_DEFINES}>)
 
-# --- Optional: USB driver library ---
-set(HAS_PLATFORM_USB FALSE PARENT_SCOPE)
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/usb_lib")
-    set(HAS_PLATFORM_USB TRUE PARENT_SCOPE)
+# --- Optional USB ---
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/hal/usb.c")
+    set(USB_MCU OPT_MCU_AT32F403A_407 PARENT_SCOPE)
+    set(USB_DRIVER FSDEV PARENT_SCOPE)
+    set(USB_PORT0 DEVICE PARENT_SCOPE)
 endif()

@@ -2,7 +2,6 @@
 #define HAL_H
 
 #include "stm32f1xx_hal.h"
-#include "usbd_core.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -44,7 +43,7 @@ typedef void (*cb_arg_t)(void *);
 #include "systick.h"
 #include "timer.h"
 #include "uart.h"
-#include "usbd.h"
+#include "usb.h"
 
 void hal_init(void);
 void hal_error_handler(void);

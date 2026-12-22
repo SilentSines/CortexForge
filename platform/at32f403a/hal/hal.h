@@ -2,7 +2,6 @@
 #define HAL_H
 
 #include "at32f403a_407.h"
-#include "usbd_int.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -45,7 +44,7 @@ typedef void (*cb_arg_t)(void*);
 #include "systick.h"
 #include "timer.h"
 #include "uart.h"
-#include "usbd.h"
+#include "usb.h"
 #include "wdt.h"
 
 void hal_init(void);

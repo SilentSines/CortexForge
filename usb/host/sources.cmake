@@ -1,0 +1,3 @@
+set(USB_HOST_SOURCE
+    ${CMAKE_CURRENT_LIST_DIR}/usb_host.c
+)
